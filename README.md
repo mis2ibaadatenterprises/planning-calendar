@@ -1,6 +1,6 @@
 # Planning Calendar
 
-A shared planning and scheduling app for **Kanik Sir (Manager-Admin)** and **Deepa (EA)**.
+A shared planning and scheduling app for **Kanik Singh (Manager-Admin)** and **Deepa (EA)**.
 Both sides plan both ways — either person can schedule for themselves, for the other, or
 for both together. Every plan can carry a **typed note**, a **voice note recorded in the
 app**, and **attachments in any format** (photo, PDF, Excel, Word, zip — anything).
@@ -25,7 +25,7 @@ bars) and **updates itself** — no reinstall, no store.
 3. **Change the PINs** at the top — they decide who gets in:
    ```js
    var USERS = [
-     { username: 'kanik', pin: '1234', name: 'Kanik Sir', role: 'Manager - Admin' },
+     { username: 'kanik', pin: '1234', name: 'Kanik Singh', role: 'Manager - Admin' },
      { username: 'deepa', pin: '5678', name: 'Deepa',     role: 'Executive Assistant' }
    ];
    ```
@@ -104,9 +104,9 @@ rebuild on PWABuilder and bump `apk` too.
 
 ## Day to day
 
-- **+** adds a plan. **Kanik Sir / Deepa / Both** decides whose it is — either can set the other's.
-- Colour bar and month dots: orange = Kanik Sir, blue = Deepa, purple = both.
-- Chips filter the month: All / Kanik Sir / Deepa / Together / Open only.
+- **+** adds a plan. **Kanik Singh / Deepa / Both** decides whose it is — either can set the other's.
+- Colour bar and month dots: orange = Kanik Singh, blue = Deepa, purple = both.
+- Chips filter the month: All / Kanik Singh / Deepa / Together / Open only.
 - **☰** switches to the 14-day agenda plus a log of who changed what and when.
 - Tap a plan to edit; status runs Planned → Confirmed → Done / Cancelled.
 - Mic button records, tap again to stop, it uploads on save and plays back in the card.

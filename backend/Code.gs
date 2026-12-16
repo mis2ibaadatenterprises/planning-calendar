@@ -22,7 +22,7 @@ var CONFIG = {
 // >>> SET THE TWO PINs BELOW BEFORE DEPLOYING. Use 6 digits each. <<<
 // This file is in a public repo, so no real PIN is ever committed here.
 var USERS = [
-  { username: 'kanik', pin: 'SET-PIN-HERE', name: 'Kanik Sir', role: 'Manager - Admin' },
+  { username: 'kanik', pin: 'SET-PIN-HERE', name: 'Kanik Singh', role: 'Manager - Admin' },
   { username: 'deepa', pin: 'SET-PIN-HERE', name: 'Deepa',     role: 'Executive Assistant' }
 ];
 

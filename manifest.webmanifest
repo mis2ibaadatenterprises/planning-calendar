@@ -1,7 +1,7 @@
 {
   "name": "Planning Calendar",
   "short_name": "Planning",
-  "description": "Shared planning and scheduling for Kanik Sir and Deepa at Ibaadat Enterprises.",
+  "description": "Shared planning and scheduling for Kanik Singh and Deepa at Ibaadat Enterprises.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

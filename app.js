@@ -58,7 +58,7 @@
     return f === 'kanik' ? 'var(--kanik)' : f === 'deepa' ? 'var(--deepa)' : 'var(--both)';
   }
   function personLabel(f){
-    return f === 'kanik' ? 'Kanik Sir' : f === 'deepa' ? 'Deepa' : 'Both';
+    return f === 'kanik' ? 'Kanik Singh' : f === 'deepa' ? 'Deepa' : 'Both';
   }
 
   /* ------------------------- API ------------------------- */
