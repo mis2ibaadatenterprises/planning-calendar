@@ -1,4 +1,4 @@
-# Kanik – Deepa Calendar
+# Planning Calendar
 
 A shared planning and scheduling app for **Kanik Sir (Manager-Admin)** and **Deepa (EA)**.
 Both sides plan both ways — either person can schedule for themselves, for the other, or

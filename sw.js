@@ -1,7 +1,7 @@
 /* Kanik – Deepa Calendar — service worker.
    Network-first, so a new deploy is live on the next open with no reinstall.
    Cache is the offline fallback. Bump SHELL on every release. */
-const SHELL = 'kd-calendar-shell-v1';
+const SHELL = 'planning-calendar-shell-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
