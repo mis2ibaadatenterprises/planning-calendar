@@ -41,13 +41,13 @@ bars) and **updates itself** — no reinstall, no store.
 
 ## Step 2 — Finish hosting (GitHub Pages)
 
-1. Create a **public** repo named `kd-calendar` in `mis2ibaadatenterprises`.
+1. Create a **public** repo named `planning-calendar` in `mis2ibaadatenterprises`.
 2. Upload every file in this folder to the repo root — **except the `backend/` folder**,
    which holds the PINs and belongs only in Apps Script.
 3. **Settings → Pages → Source: Deploy from a branch → `main` / `(root)` → Save.**
 4. Wait ~1 minute. The URL is:
 
-   **`https://mis2ibaadatenterprises.github.io/kd-calendar/`**
+   **`https://mis2ibaadatenterprises.github.io/planning-calendar/`**
 
 5. Open it, paste the `/exec` URL into **Backend URL** on the login screen, tap **Connect**.
    Asked once per device, then it is remembered. (Or hardcode it in `config.js` before
@@ -70,14 +70,14 @@ screen, own icon, and voice notes record fine in Safari 16.4 and newer.
 
 The app is already a valid installable PWA, so wrapping is mechanical:
 
-1. Go to <https://www.pwabuilder.com>, paste `https://mis2ibaadatenterprises.github.io/kd-calendar/`.
+1. Go to <https://www.pwabuilder.com>, paste `https://mis2ibaadatenterprises.github.io/planning-calendar/`.
 2. **Package for stores → Android → Download package.**
 3. Inside is a signed `.apk` / `.aab` plus `signing.keystore` — **keep that keystore file
    forever**; every future update must be signed with the same one.
-4. Put the `.apk` in a public `kd-calendar-releases` repo under **Releases**, exactly like
+4. Put the `.apk` in a public `planning-calendar-releases` repo under **Releases**, exactly like
    the DSO and Outstanding apps. The link you circulate is then:
 
-   `https://github.com/mis2ibaadatenterprises/kd-calendar-releases/releases/latest`
+   `https://github.com/mis2ibaadatenterprises/planning-calendar-releases/releases/latest`
 
 The wrapper is a Trusted Web Activity — it loads the hosted URL, so **the app keeps
 auto-updating without a new APK**. You only rebuild it if the icon, name or permissions change.
