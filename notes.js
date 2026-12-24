@@ -244,6 +244,7 @@
     setInterval(ring, 10000);
     window.addEventListener('focus', function () { refresh(); });
     askNotify();
+    nativeInit().then(syncAlarms);
   }
 
   /* ------------------------------ data ----------------------------- */
@@ -255,6 +256,7 @@
       cache(state.notes);
       render();
       ring();
+      syncAlarms();
     }).catch(function () { if (force) render(); });
   }
 
@@ -300,6 +302,80 @@
 
   var rung = {};
   var elDue;
+
+  /* ------------------------------------------------------------------
+     Native alarms.
+
+     In the browser a reminder can only fire while the page is open - no
+     push server, no wake-up. Inside the Android app it is a real alarm:
+     Capacitor schedules it with the system, so it arrives with a sound
+     and a floating banner even when the app is shut.
+     ------------------------------------------------------------------ */
+  function native() {
+    return (window.Capacitor && window.Capacitor.isNativePlatform &&
+            window.Capacitor.isNativePlatform() &&
+            window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications)
+      ? window.Capacitor.Plugins.LocalNotifications : null;
+  }
+
+  /** A stable small integer per note, which is all Android will take as an id. */
+  function noteNum(id) {
+    var h = 0;
+    for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 2000000;
+    return h + 1;
+  }
+
+  var nativeReady = false;
+  function nativeInit() {
+    var LN = native();
+    if (!LN || nativeReady) return Promise.resolve();
+    nativeReady = true;
+    return LN.requestPermissions().then(function () {
+      // Tapping the alarm should open the note it is about.
+      LN.addListener('localNotificationActionPerformed', function (ev) {
+        var id = ev && ev.notification && ev.notification.extra && ev.notification.extra.noteId;
+        var n = state.notes.filter(function (x) { return x.id === id; })[0];
+        if (n) open(JSON.parse(JSON.stringify(n)));
+      });
+    }).catch(function () {});
+  }
+
+  /** Re-hands the whole set of future reminders to Android. */
+  function syncAlarms() {
+    var LN = native();
+    if (!LN) return;
+    var want = [];
+    state.notes.forEach(function (n) {
+      if (!n.remindAt || n.archived) return;
+      var at = new Date(n.remindAt);
+      if (isNaN(at.getTime()) || at.getTime() <= Date.now() + 5000) return;
+      want.push({
+        id: noteNum(String(n.id)),
+        title: n.title || 'Planning Calendar',
+        body: n.kind === 'list'
+          ? (n.items || []).filter(function (i) { return !i.done; })
+              .map(function (i) { return '• ' + i.text; }).join('\n').slice(0, 300)
+          : String(n.body || '').slice(0, 300),
+        schedule: { at: at, allowWhileIdle: true },
+        extra: { noteId: n.id }
+      });
+    });
+
+    LN.getPending().then(function (p) {
+      var pend = (p && p.notifications) || [];
+      var keep = {};
+      want.forEach(function (w) { keep[w.id] = true; });
+      var stale = pend.filter(function (x) { return !keep[x.id]; });
+      var chain = stale.length ? LN.cancel({ notifications: stale }) : Promise.resolve();
+      return chain.then(function () {
+        var have = {};
+        pend.forEach(function (x) { have[x.id] = true; });
+        // Re-schedule everything we want: Android replaces by id, so a time
+        // that has been moved lands on the new time rather than both.
+        if (want.length) return LN.schedule({ notifications: want });
+      });
+    }).catch(function () {});
+  }
 
   function banner(n) {
     if (!elDue) {

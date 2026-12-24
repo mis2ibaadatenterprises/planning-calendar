@@ -1,0 +1,20 @@
+{
+  "name": "planning-calendar",
+  "productName": "Planning Calendar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared planning, notes and reminders for Kanik Singh and Deepa",
+  "scripts": {
+    "build:www": "node scripts/build-www.mjs",
+    "android:sync": "npm run build:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/app": "6.0.2",
+    "@capacitor/core": "6.2.0",
+    "@capacitor/local-notifications": "6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "appId": "com.ibaadat.planningcalendar",
+  "appName": "Planning Calendar",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon",
+      "iconColor": "#4f8cff"
+    }
+  }
+}
