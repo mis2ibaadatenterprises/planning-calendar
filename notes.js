@@ -14,21 +14,6 @@
 
   var LS = { api: 'kd.api', session: 'kd.session', cache: 'kd.notes', queue: 'kd.notesq', tab: 'kd.tab' };
 
-  var COLORS = [
-    { k: '',       c: '#202329', n: 'Default' },
-    { k: 'red',    c: '#5c2b29', n: 'Red' },
-    { k: 'orange', c: '#614a19', n: 'Orange' },
-    { k: 'yellow', c: '#635d19', n: 'Yellow' },
-    { k: 'green',  c: '#345920', n: 'Green' },
-    { k: 'teal',   c: '#16504b', n: 'Teal' },
-    { k: 'blue',   c: '#2d555e', n: 'Blue' },
-    { k: 'navy',   c: '#1e3a5f', n: 'Dark blue' },
-    { k: 'purple', c: '#42275e', n: 'Purple' },
-    { k: 'pink',   c: '#5b2245', n: 'Pink' },
-    { k: 'brown',  c: '#442f19', n: 'Brown' },
-    { k: 'gray',   c: '#3c3f43', n: 'Grey' }
-  ];
-
   var SLOTS = ['10am','10:30','11am','11:30','12pm','1pm','1:30','2pm','3pm','4pm','5pm','6pm','7pm','8pm'];
   var DAYS  = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 
@@ -78,6 +63,38 @@
     });
   }
 
+  function blobToB64(b) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onerror = rej;
+      fr.onload = function () {
+        var t = String(fr.result);
+        res(t.substring(t.indexOf(',') + 1));
+      };
+      fr.readAsDataURL(b);
+    });
+  }
+
+  /** Sends a recording to Drive through the same endpoint the calendar uses. */
+  function uploadVoice(blob, seconds) {
+    return blobToB64(blob).then(function (b64) {
+      return api('upload', {
+        filename: 'voice-' + Date.now() + '.webm',
+        mimeType: blob.type || 'audio/webm',
+        dataBase64: b64,
+        kind: 'voice',
+        eventId: ''
+      });
+    }).then(function (a) {
+      a.seconds = seconds;
+      return a;
+    });
+  }
+
+  function playUrl(a) {
+    return a && a.id ? 'https://drive.google.com/uc?export=download&id=' + a.id : (a && a.url) || '';
+  }
+
   function cache(n) { try { localStorage.setItem(LS.cache, JSON.stringify(n)); } catch (e) {} }
   function cached()  { try { return JSON.parse(localStorage.getItem(LS.cache) || '[]'); } catch (e) { return []; } }
   function queue()   { try { return JSON.parse(localStorage.getItem(LS.queue) || '[]'); } catch (e) { return []; } }
@@ -115,7 +132,7 @@
       '.ngrid{display:grid;gap:10px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}',
       '@media(max-width:520px){.ngrid{grid-template-columns:1fr}}',
       '.ncard{width:100%;margin:0;border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:var(--surface);cursor:pointer;position:relative;max-height:330px;overflow:hidden}',
-      '.ncard:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none;background:linear-gradient(transparent,var(--cardbg,var(--surface)))}',
+      '.ncard:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none;background:linear-gradient(transparent,var(--surface))}',
       '.ncard.short:after{display:none}',
       '.ncard:hover{border-color:#3a4050}',
       '.ncard h3{margin:0 0 6px;font-size:15px;line-height:1.3;font-weight:600}',
@@ -148,12 +165,19 @@
       '.nbtn{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:13px}',
       '.nbtn.pri{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}',
       '.nbtn.warn{color:var(--danger)}',
-      '.nswatch{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}',
-      '.nswatch button{width:26px;height:26px;border-radius:50%;border:2px solid transparent}',
-      '.nswatch button.on{border-color:var(--text)}',
       '.nfield{margin-top:12px}',
       '.nfield label{display:block;font-size:10.5px;letter-spacing:.09em;color:var(--muted);margin-bottom:5px;text-transform:uppercase}',
       '.nfield input{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;outline:none}',
+      '.nvoice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}',
+      '.nvoice audio{height:34px;max-width:100%}',
+      '.nrec{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:13px}',
+      '.nrec.on{background:#4a1f1f;border-color:#7a2f2f;color:#ffc9c9}',
+      '.natt{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:8px}',
+      '.natt a{color:var(--accent)}',
+      '#kdDue{position:fixed;left:12px;right:12px;bottom:88px;z-index:55;background:#4a1f1f;border:1px solid #7a2f2f;color:#ffe3e3;border-radius:12px;padding:12px 14px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}',
+      '#kdDue.on{display:block}',
+      '#kdDue b{display:block;font-size:14px;margin-bottom:3px}',
+      '#kdDue button{float:right;color:#ffe3e3;opacity:.8;font-size:18px;margin-left:10px}',
       '.nfab{position:fixed;right:18px;bottom:22px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;font-size:28px;border:0;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.45)}'
     ].join('\n');
     var s = document.createElement('style');
@@ -216,8 +240,8 @@
     if (state.timer) clearInterval(state.timer);
     state.timer = setInterval(function () {
       if (document.visibilityState === 'visible') refresh();
-      ring();
     }, 30000);
+    setInterval(ring, 10000);
     window.addEventListener('focus', function () { refresh(); });
     askNotify();
   }
@@ -236,7 +260,7 @@
 
   function blank(kind) {
     return { id: '', kind: kind || 'note', title: '', body: '', items: [],
-             color: '', labels: [], pinned: false, archived: false, remindAt: '' };
+             labels: [], pinned: false, archived: false, remindAt: '', attachments: [] };
   }
 
   function save(n) {
@@ -266,32 +290,64 @@
 
   function askNotify() {
     try {
-      if ('Notification' in window && Notification.permission === 'default') {
-        document.addEventListener('click', function once() {
-          document.removeEventListener('click', once);
-          Notification.requestPermission();
-        }, { once: true });
-      }
+      if (!('Notification' in window) || Notification.permission !== 'default') return;
+      document.addEventListener('click', function once() {
+        document.removeEventListener('click', once);
+        Notification.requestPermission();
+      });
     } catch (e) {}
   }
 
   var rung = {};
+  var elDue;
+
+  function banner(n) {
+    if (!elDue) {
+      elDue = el('div'); elDue.id = 'kdDue';
+      document.body.appendChild(elDue);
+    }
+    elDue.innerHTML = '';
+    var x = el('button', '', '×');
+    x.addEventListener('click', function () { elDue.className = ''; });
+    elDue.appendChild(x);
+    elDue.appendChild(el('b', '', '⏰ ' + (n.title || 'Reminder')));
+    elDue.appendChild(el('div', '', n.kind === 'list'
+      ? (n.items || []).filter(function (i) { return !i.done; })
+          .map(function (i) { return '• ' + i.text; }).join('  ')
+      : String(n.body || '').slice(0, 140)));
+    elDue.className = 'on';
+    elDue.addEventListener('click', function (e) {
+      if (e.target === x) return;
+      elDue.className = '';
+      open(JSON.parse(JSON.stringify(n)));
+    });
+  }
+
+  /**
+   * Fires a due reminder two ways: the phone's own notification when the app
+   * has permission, and a banner inside the app that always shows. The app
+   * has to be open for either - a closed PWA cannot be woken without a push
+   * server, which is why the backend also mails the reminder.
+   */
   function ring() {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
     var now = Date.now();
     state.notes.forEach(function (n) {
       if (!n.remindAt || n.archived || rung[n.id]) return;
       var at = new Date(n.remindAt).getTime();
-      if (isNaN(at) || at > now || now - at > 36e5) return;
+      if (isNaN(at) || at > now || now - at > 12 * 36e5) return;
       rung[n.id] = true;
-      try {
-        new Notification(n.title || 'Reminder', {
-          body: n.kind === 'list'
-            ? (n.items || []).map(function (i) { return (i.done ? '✓ ' : '• ') + i.text; }).join('\n')
-            : String(n.body || '').slice(0, 180),
-          tag: n.id
-        });
-      } catch (e) {}
+      banner(n);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(n.title || 'Reminder', {
+            body: n.kind === 'list'
+              ? (n.items || []).map(function (i) { return (i.done ? '✓ ' : '• ') + i.text; }).join('\n')
+              : String(n.body || '').slice(0, 180),
+            tag: n.id,
+            requireInteraction: true
+          });
+        } catch (e) {}
+      }
     });
   }
 
@@ -342,15 +398,8 @@
     return hay.indexOf(q) >= 0;
   }
 
-  function colorOf(k) {
-    for (var i = 0; i < COLORS.length; i++) if (COLORS[i].k === k) return COLORS[i].c;
-    return COLORS[0].c;
-  }
-
   function card(n) {
     var c = el('div', 'ncard');
-    c.style.background = colorOf(n.color);
-    c.style.setProperty('--cardbg', colorOf(n.color));
     if (n.pinned) { var p = el('div', 'pin', '📌'); c.appendChild(p); }
     if (n.title) c.appendChild(el('h3', '', n.title));
 
@@ -377,6 +426,9 @@
       var late = at.getTime() < Date.now();
       meta.appendChild(el('span', 'ntag ' + (late ? 'due' : 'rem'),
         '⏰ ' + at.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })));
+    }
+    if ((n.attachments || []).length) {
+      meta.appendChild(el('span', 'ntag', '🎤 ' + n.attachments.length));
     }
     (n.labels || []).forEach(function (l) { meta.appendChild(el('span', 'ntag', l)); });
     if (n.updatedBy) meta.appendChild(el('span', 'ntag', n.updatedBy));
@@ -421,21 +473,19 @@
     if (state.view === 'notes') {
       var comp = el('div', 'ncompose');
       comp.appendChild(el('span', '', 'Take a note…'));
-      var icons = el('b');
-      var bList = el('span', '', '☑');  bList.title = 'New list';
-      icons.appendChild(bList);
-      comp.appendChild(icons);
-      comp.addEventListener('click', function (e) {
-        open(blank(e.target === bList ? 'list' : 'note'));
-      });
+      comp.addEventListener('click', function () { open(blank('note')); });
       elView.appendChild(comp);
 
       var tpl = el('div', 'ntpl');
-      var t1 = el('button', '', '📅 Month note');
-      var t2 = el('button', '', '🗓 Week plan');
-      t1.addEventListener('click', function () { open(monthNote()); });
-      t2.addEventListener('click', function () { open(weekNote()); });
-      tpl.appendChild(t1); tpl.appendChild(t2);
+      [['☑ To-do list', function () { return blank('list'); }],
+       ['🎤 Voice note', function () { var n = blank('note'); n._rec = true; return n; }],
+       ['📅 Month note', monthNote],
+       ['🗓 Week plan',  weekNote]
+      ].forEach(function (t) {
+        var b = el('button', '', t[0]);
+        b.addEventListener('click', function () { open(t[1]()); });
+        tpl.appendChild(b);
+      });
       elView.appendChild(tpl);
     }
 
@@ -548,21 +598,77 @@
       elEditor.appendChild(body);
     }
 
-    var sw = el('div', 'nswatch');
-    COLORS.forEach(function (c) {
-      var b = el('button', n.color === c.k ? 'on' : '');
-      b.style.background = c.c;
-      b.title = c.n;
-      b.addEventListener('click', function () {
-        n.color = c.k;
-        [].forEach.call(sw.children, function (x) { x.className = ''; });
-        b.className = 'on';
-        elEditor.style.background = c.c;
+
+    /* ---- voice note ---- */
+    var vWrap = el('div', 'nvoice');
+    var recBtn = el('button', 'nrec', '🎤 Record');
+    var recNote = el('span', ''); recNote.style.fontSize = '12.5px'; recNote.style.color = 'var(--muted)';
+    vWrap.appendChild(recBtn); vWrap.appendChild(recNote);
+    elEditor.appendChild(vWrap);
+
+    var attList = el('div');
+    function drawAtts() {
+      attList.innerHTML = '';
+      (n.attachments || []).forEach(function (a, i) {
+        var row = el('div', 'natt');
+        var au = document.createElement('audio');
+        au.controls = true; au.preload = 'none'; au.src = playUrl(a);
+        row.appendChild(au);
+        var open = document.createElement('a');
+        open.href = a.url || playUrl(a); open.target = '_blank'; open.textContent = 'open';
+        row.appendChild(open);
+        var rm = el('button', '', '×');
+        rm.addEventListener('click', function () { n.attachments.splice(i, 1); drawAtts(); });
+        row.appendChild(rm);
+        attList.appendChild(row);
       });
-      sw.appendChild(b);
+    }
+    elEditor.appendChild(attList);
+    drawAtts();
+
+    var rec = null, chunks = [], t0 = 0, tick = null;
+    function stopRec() {
+      if (!rec || rec.state === 'inactive') return;
+      rec.stop();
+    }
+    recBtn.addEventListener('click', function () {
+      if (rec && rec.state === 'recording') { stopRec(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        recNote.textContent = 'This browser cannot record audio.';
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        chunks = [];
+        rec = new MediaRecorder(stream);
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearInterval(tick);
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          recBtn.className = 'nrec';
+          recBtn.textContent = '🎤 Record';
+          var secs = Math.round((Date.now() - t0) / 1000);
+          var blob = new Blob(chunks, { type: 'audio/webm' });
+          recNote.textContent = 'Uploading…';
+          uploadVoice(blob, secs).then(function (a) {
+            n.attachments = (n.attachments || []).concat([a]);
+            recNote.textContent = 'Voice note added (' + secs + 's)';
+            drawAtts();
+          }).catch(function (e) {
+            recNote.textContent = 'Upload failed: ' + e.message;
+          });
+        };
+        rec.start();
+        t0 = Date.now();
+        recBtn.className = 'nrec on';
+        tick = setInterval(function () {
+          recBtn.textContent = '■ Stop ' + Math.round((Date.now() - t0) / 1000) + 's';
+        }, 500);
+        recBtn.textContent = '■ Stop 0s';
+      }).catch(function (e) {
+        recNote.textContent = 'Microphone blocked: ' + e.message;
+      });
     });
-    elEditor.appendChild(sw);
-    elEditor.style.background = colorOf(n.color);
+    if (n._rec) setTimeout(function () { recBtn.click(); }, 150);
 
     var fR = el('div', 'nfield');
     fR.appendChild(el('label', '', 'Remind me'));
@@ -611,6 +717,7 @@
     elEditor.appendChild(row);
 
     function commit() {
+      stopRec();
       n.title = title.value;
       if (n.kind === 'list') {
         n.items = (n.items || []).filter(function (i) { return String(i.text || '').trim(); });
@@ -620,7 +727,8 @@
       n.remindAt = rin.value ? new Date(rin.value).toISOString() : '';
       n.labels = lin.value.split(',').map(function (s) { return s.trim(); })
                           .filter(function (s) { return s; });
-      var empty = !String(n.title).trim() &&
+      delete n._rec;
+      var empty = !String(n.title).trim() && !(n.attachments || []).length &&
                   (n.kind === 'list' ? !(n.items || []).length : !String(n.body).trim());
       if (empty) { close(); return; }
       save(n);
